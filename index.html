@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>致 束可欣同学的高考专属加油站</title>
+    <style>
+        /* 全局及动态背景样式 */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(-45deg, #ff9a9e, #fecfef, #a1c4fd, #c2e9fb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 飘落花瓣动画 */
+        .petal {
+            position: fixed; top: -10px; background: rgba(255, 255, 255, 0.6);
+            border-radius: 50% 0 50% 50%; opacity: 0.8; z-index: 0; pointer-events: none;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(105vh) rotate(360deg); }
+        }
+
+        /* 主容器 (手机端适配) */
+        .container {
+            max-width: 500px; margin: 0 auto; padding: 20px;
+            position: relative; z-index: 10; display: none; /* 初始隐藏主内容 */
+        }
+
+        /* 欢迎弹窗 */
+        #welcome-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 999; transition: opacity 0.5s ease;
+        }
+        .welcome-title { font-size: 2.5rem; color: #ff758c; margin-bottom: 30px; font-weight: bold; }
+        .btn {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            border: none; padding: 12px 30px; border-radius: 30px; color: #d6336c;
+            font-size: 1.2rem; font-weight: bold; box-shadow: 0 4px 15px rgba(255, 154, 158, 0.4);
+            cursor: pointer; transition: transform 0.2s; outline: none;
+        }
+        .btn:active { transform: scale(0.95); }
+
+        /* 玻璃拟态卡片 */
+        .card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 15px; padding: 20px; margin-bottom: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1); text-align: center;
+        }
+
+        /* 标题 */
+        h1.main-title { font-size: 1.5rem; color: #d6336c; text-align: center; margin-bottom: 20px; }
+
+        /* C9 九宫格 */
+        .c9-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;
+        }
+        .c9-item {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); color: #1e40af;
+            font-weight: bold; font-size: 0.9rem; padding: 15px 0; border-radius: 10px;
+            opacity: 0; transform: scale(0.5); transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center;
+        }
+        .c9-item.show { opacity: 1; transform: scale(1); }
+
+        /* 倒计时 */
+        .countdown { font-size: 1.8rem; font-weight: bold; color: #ff4757; text-shadow: 1px 1px 2px rgba(255,255,255,0.8); }
+        .countdown span { font-size: 0.9rem; color: #666; font-weight: normal; }
+
+        /* 升级版互动加油系统 */
+        #cheer-btn { font-size: 1.5rem; padding: 15px 40px; margin-bottom: 10px; color: white; background: #ff758c; width: 85%; }
+        .cheer-counter { font-size: 1rem; color: #e84393; font-weight: bold; }
+        .floating-cheer {
+            position: absolute; font-weight: bold; pointer-events: none; z-index: 100;
+            animation: floatUp 1s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+            text-shadow: 0 0 8px rgba(255,255,255,0.9);
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-70px) scale(1.4); opacity: 0; }
+        }
+
+        /* 升级版 8选项幸运转盘 */
+        .wheel-container { position: relative; width: 260px; height: 260px; margin: 20px auto; }
+        .wheel {
+            width: 100%; height: 100%; border-radius: 50%; border: 6px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            position: relative; transition: transform 4s cubic-bezier(0.1, 0.5, 0.1, 1);
+            background: conic-gradient(#ff9a9e 0 45deg, #fecfef 45deg 90deg, #a1c4fd 90deg 135deg, #c2e9fb 135deg 180deg, 
+                                      #ffb6b9 180deg 225deg, #fae3d9 225deg 270deg, #bbded6 270deg 315deg, #8ac6d1 315deg 360deg);
+        }
+        .wheel-text {
+            position: absolute; width: 120px; height: 20px; top: 114px; left: 124px;
+            transform-origin: 0 50%; font-size: 0.8rem; font-weight: bold; color: #333; text-align: right; padding-right: 15px;
+        }
+        .pointer {
+            position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid #d6336c; z-index: 10;
+        }
+
+        /* 概率计算器 */
+        input[type="text"] {
+            padding: 10px; width: 60%; border: none; border-radius: 20px; outline: none; margin-right: 10px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); text-align: center;
+        }
+
+        /* 彩蛋动画 */
+        #easter-egg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(214, 48, 49, 0.9);
+            color: gold; display: flex; justify-content: center; align-items: center; font-size: 4rem;
+            font-weight: bold; text-shadow: 0 0 20px gold; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.5s;
+        }
+        
+        .footer-text { font-size: 0.95rem; line-height: 1.6; color: #2d3436; text-align: left; margin-bottom: 20px; }
+        .sign-off { text-align: right; font-weight: bold; color: #e84393; }
+    </style>
+</head>
+<body>
+
+    <div id="easter-egg">金榜题名</div>
+
+    <div id="welcome-screen">
+        <div class="welcome-title">To: 束可欣</div>
+        <button class="btn" id="receive-btn">请查收</button>
+    </div>
+
+    <div class="container" id="main-content">
+        <h1 class="main-title">✨ 致 束可欣同学的高考专属加油站 ✨</h1>
+
+        <div class="c9-grid" id="c9-grid">
+            <div class="c9-item">清华大学</div>
+            <div class="c9-item">北京大学</div>
+            <div class="c9-item">浙江大学</div>
+            <div class="c9-item">复旦大学</div>
+            <div class="c9-item">上海交大</div>
+            <div class="c9-item">南京大学</div>
+            <div class="c9-item">中国科大</div>
+            <div class="c9-item">哈工大</div>
+            <div class="c9-item">西安交大</div>
+        </div>
+
+        <div class="card">
+            <div style="font-size: 1.1rem; color: #e84393; margin-bottom: 5px;">距离 2026 年高考还有</div>
+            <div class="countdown" id="countdown">00<span>天</span> 00<span>时</span> 00<span>分</span> 00<span>秒</span></div>
+        </div>
+
+        <div class="card" style="font-style: italic; color: #192a56; font-size: 1.1rem;">
+            " <span id="quote">你的名字那么好听，一定要出现在录取通知书上！</span> "
+        </div>
+
+        <div class="card" style="position: relative;">
+            <button class="btn" id="cheer-btn">为 束可欣 加油！</button>
+            <div class="cheer-counter">累计能量值：<span id="cheer-count" style="font-size: 1.4rem; color: #ff4757;">0</span></div>
+            <div style="font-size: 0.8rem; color: #777; margin-top: 5px;">(连按会有超赞暴击特效哦！)</div>
+        </div>
+
+        <div class="card">
+            <div style="font-size: 1.1rem; color: #0984e3; font-weight: bold;">🌈 高考幸运大转盘</div>
+            <div class="wheel-container">
+                <div class="pointer"></div>
+                <div class="wheel" id="wheel"></div>
+            </div>
+            <button class="btn" id="spin-btn" style="font-size: 1rem; padding: 10px 25px; background: #6c5ce7; color: white;">点击抽取好运</button>
+        </div>
+
+        <div class="card">
+            <div style="font-size: 1.1rem; font-weight: bold; margin-bottom: 10px; color: #6c5ce7;">🔮 束可欣的今日专属运势</div>
+            <div style="text-align: left; padding-left: 10%; line-height: 1.8; color: #2d3436;">
+                <p id="fortune-color">幸运色：加载中...</p>
+                <p id="fortune-number">幸运数字：加载中...</p>
+                <p id="fortune-do" style="color: #00b894; font-weight: bold;">宜：加载中...</p>
+                <p id="fortune-dont" style="color: #d63031; font-weight: bold;">忌：加载中...</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="margin-bottom: 15px; font-weight: bold; color: #e17055;">🎓 目标大学上岸概率计算器</div>
+            <input type="text" id="uni-input" placeholder="输入你想去的大学">
+            <button class="btn" onclick="calculateProb()" style="font-size: 0.9rem; padding: 10px 15px; background: linear-gradient(135deg, #e17055, #ff7675); color: white;">计算</button>
+        </div>
+
+        <div class="card">
+            <p class="footer-text">
+                青春的容错确实不高，走错一步可能就要多花些时间追赶；但人生的容错远比你想象的要高，高到你有无数次机会重新定义自己。高考很重要，它会为你打开一扇通往优质资源的大门；但高考也决定不了你的人生，因为这个世界足够大，总有一个地方能让你发光发热。祝你旗开得胜，也祝你永远有挑战自己的勇气。
+            </p>
+            <p class="sign-off">—— 永远支持你的 family ❤️</p>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 背景飘落花瓣动画 ---
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            petal.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 10 + 5;
+            petal.style.width = size + 'px';
+            petal.style.height = size + 'px';
+            petal.style.animationDuration = Math.random() * 3 + 3 + 's';
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), 6000);
+        }
+        setInterval(createPetal, 300);
+
+        // --- 2. 欢迎界面及九宫格加载 ---
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const receiveBtn = document.getElementById('receive-btn');
+        const mainContent = document.getElementById('main-content');
+        const c9Items = document.querySelectorAll('.c9-item');
+
+        receiveBtn.addEventListener('click', () => {
+            welcomeScreen.style.opacity = '0';
+            setTimeout(() => {
+                welcomeScreen.style.display = 'none';
+                mainContent.style.display = 'block';
+                // 依次弹出九宫格
+                c9Items.forEach((item, index) => {
+                    setTimeout(() => {
+                        item.classList.add('show');
+                    }, index * 150);
+                });
+            }, 500);
+        });
+
+        // --- 3. 精准倒计时 ---
+        const targetDate = new Date("2026-06-07T09:00:00").getTime();
+        const countdownEl = document.getElementById('countdown');
+
+        setInterval(() => {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                countdownEl.innerHTML = "高考已经开始啦，加油！";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            countdownEl.innerHTML = `${days}<span>天</span> ${hours}<span>时</span> ${minutes}<span>分</span> ${seconds}<span>秒</span>`;
+        }, 1000);
+
+        // --- 4. 每日随机语录 ---
+        const quotes = [
+            "你的名字那么好听，一定要出现在录取通知书上！",
+            "错的每一道题，都是为了遇见对的人；对的每一道题，都能让你遇见更好的自己。",
+            "笔尖泛起的星光，终会照亮你前行的路。",
+            "不要慌，太阳下山有月光，月光落下有朝阳。",
+            "乾坤未定，你我皆是黑马！"
+        ];
+        document.getElementById('quote').innerText = quotes[Math.floor(Math.random() * quotes.length)];
+
+        // --- 5. 升级版互动加油系统 (多级暴击花样飘字) ---
+        let cheerCount = 0;
+        const cheerBtn = document.getElementById('cheer-btn');
+        const countSpan = document.getElementById('cheer-count');
+        const easterEgg = document.getElementById('easter-egg');
+
+        cheerBtn.addEventListener('click', (e) => {
+            // 随机抽取花样暴击文案与配置
+            const configs = [
+                { val: 1, msg: "+1 冲呀！", size: "1.2rem", color: "#ff4757" },
+                { val: 5, msg: "+5 势如破竹！", size: "1.4rem", color: "#ff6b81" },
+                { val: 10, msg: "+10 稳了！", size: "1.6rem", color: "#e84393" },
+                { val: 20, msg: "+20 考神附体！", size: "2.0rem", color: "#6c5ce7" },
+                { val: 50, msg: "💥暴击！+50 必胜！", size: "2.4rem", color: "#d63031" }
+            ];
+            
+            const rand = Math.random();
+            let currentConfig;
+            
+            if(rand > 0.96) currentConfig = configs[4];      // 4% 概率出 +50 终极暴击
+            else if(rand > 0.85) currentConfig = configs[3]; // 11% 概率出 +20 考神附体
+            else if(rand > 0.65) currentConfig = configs[2]; // 20% 概率出 +10
+            else if(rand > 0.40) currentConfig = configs[1]; // 25% 概率出 +5
+            else currentConfig = configs[0];                 // 40% 基础增加
+
+            cheerCount += currentConfig.val;
+            countSpan.innerText = cheerCount;
+
+            // 创建炫彩飘字特效
+            const cheerFloat = document.createElement('div');
+            cheerFloat.classList.add('floating-cheer');
+            cheerFloat.innerText = currentConfig.msg;
+            cheerFloat.style.color = currentConfig.color;
+            cheerFloat.style.fontSize = currentConfig.size;
+            
+            // 基于卡片内部点击位置坐标定位
+            cheerFloat.style.left = (e.offsetX + Math.random() * 30 - 15) + 'px';
+            cheerFloat.style.top = (e.offsetY - 30) + 'px';
+            cheerBtn.parentElement.appendChild(cheerFloat);
+            
+            setTimeout(() => cheerFloat.remove(), 1000);
+
+            // 百次大彩蛋 (由于加入了暴击，修改为达到或超过 100 时触发)
+            if(cheerCount >= 100 && !cheerBtn.dataset.triggered) {
+                cheerBtn.dataset.triggered = "true"; // 只触发一次
+                easterEgg.style.pointerEvents = 'auto';
+                easterEgg.style.opacity = '1';
+                setTimeout(() => {
+                    easterEgg.style.opacity = '0';
+                    easterEgg.style.pointerEvents = 'none';
+                }, 3000);
+            }
+        });
+
+        // --- 6. 升级版 8选项大转盘逻辑 ---
+        const spinBtn = document.getElementById('spin-btn');
+        const wheel = document.getElementById('wheel');
+        let currentRotation = 0;
+        
+        // 8个精选好运选项
+        const wheelOptions = ["超常发挥", "题目全会", "蒙的全对", "遇到原题", "心态稳健", "文思泉涌", "计算准确", "笔下生花"];
+        
+        // 动态初始化渲染8个扇区的文字
+        wheelOptions.forEach((text, i) => {
+            const div = document.createElement('div');
+            div.className = 'wheel-text';
+            // 每个扇区 45 度，文字处于每个扇区的正中间 (增加 22.5 度)
+            div.style.transform = `rotate(${i * 45 + 22.5}deg)`;
+            div.innerText = text;
+            wheel.appendChild(div);
+        });
+
+        spinBtn.addEventListener('click', () => {
+            const randomSpin = Math.floor(Math.random() * 360) + 1440; // 旋转至少 4 圈
+            currentRotation += randomSpin;
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+            
+            spinBtn.disabled = true;
+            spinBtn.innerText = "好运降临中...";
+
+            setTimeout(() => {
+                // 计算当前转盘停止后，指针对准的区间
+                // 由于转盘是顺时针转动，对应落点需要计算逆向偏移量
+                const finalDegree = (360 - (currentRotation % 360)) % 360;
+                const index = Math.floor(finalDegree / 45);
+                
+                alert(`🎉 哇！抽取到了超级好运：\n\n✨【 ${wheelOptions[index]} 】✨`);
+                spinBtn.disabled = false;
+                spinBtn.innerText = "点击抽取好运";
+            }, 4000); // 4秒平滑动画
+        });
+
+        // --- 7. 今日运势生成 ---
+        const colors = ["水蓝色 (平静思考)", "樱花粉 (好运连连)", "薄荷绿 (清醒克制)", "香槟金 (一鸣惊人)", "暖阳黄 (充满活力)"];
+        const dos = ["复习错题", "整理笔记", "大口喝水", "早点休息", "给爸妈打个电话", "做一套模拟卷"];
+        const donts = ["熬夜修仙", "钻牛角尖", "过度焦虑", "喝太多奶茶", "胡思乱想"];
+        
+        document.getElementById('fortune-color').innerHTML = `幸运色：<span style="color:#d6336c">${colors[Math.floor(Math.random() * colors.length)]}</span>`;
+        document.getElementById('fortune-number').innerHTML = `幸运数字：<span style="color:#0984e3">${Math.floor(Math.random() * 9) + 1}</span>`;
+        document.getElementById('fortune-do').innerHTML = `宜：${dos[Math.floor(Math.random() * dos.length)]}`;
+        document.getElementById('fortune-dont').innerHTML = `忌：${donts[Math.floor(Math.random() * donts.length)]}`;
+
+        // --- 8. 概率计算器 ---
+        function calculateProb() {
+            const input = document.getElementById('uni-input').value.trim();
+            if(!input) {
+                alert("请先输入你想去的大学呀！");
+                return;
+            }
+            let btn = document.querySelector('button[onclick="calculateProb()"]');
+            btn.innerText = "计算中...";
+            setTimeout(() => {
+                alert(`经过极其严密的概率测算，束可欣考入【${input}】的概率为：\n\n ✨ 100% 绝对上岸！ ✨`);
+                btn.innerText = "计算";
+            }, 800);
+        }
+    </script>
+</body>
+</html>
